@@ -20,7 +20,7 @@ VerifyMart AI is designed to help customers verify high-value products, understa
 
 ## 🚀 Complete local demo (recommended)
 
-The default `npm run dev` experience is a self-contained, browser-local prototype. It opens the storefront and all five role workspaces without Atlas credentials or external services.
+The default `npm run dev` experience is a self-contained, browser-local prototype. It opens the storefront and all five role workspaces without Atlas credentials, payment services or logistics integrations.
 
 ```powershell
 npm install
