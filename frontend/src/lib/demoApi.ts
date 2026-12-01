@@ -19,7 +19,7 @@ type DemoState = {
   settings: Row;
 };
 const now = () => new Date().toISOString();
-const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+const copy = <T,>(value: T): T => value === undefined ? value : JSON.parse(JSON.stringify(value)) as T;
 const round = (value: number) => Math.round(value * 100) / 100;
 const makeId = (prefix: string) => prefix + '-' + Math.random().toString(36).slice(2, 9).toUpperCase();
 
@@ -249,8 +249,14 @@ function quoteFor(state: DemoState, input: Row): DutyQuote {
     if (!product) throw new Error('A selected demo product could not be found.');
     const quantity = Math.max(1, Math.min(20, Number(item.quantity) || 1));
     const value = round(product.priceUsd * quantity);
-    const duty = round(value * (Number(product.dutyRatePct ?? 10) / 100));
-    const vat = round((value + duty) * rates.vat);
+    const hsDigits = String(product.hsCode ?? '').replace(/\\D/g, '');
+    const applicableRule = state.tariffRules
+      .filter(rule => rule.country === destination && (!rule.hsPrefix || hsDigits.startsWith(String(rule.hsPrefix).replace(/\\D/g, ''))))
+      .sort((a, b) => String(b.hsPrefix ?? '').length - String(a.hsPrefix ?? '').length)[0];
+    const dutyRate = applicableRule ? Number(applicableRule.dutyRateBps) / 10000 : rates.duty;
+    const vatRate = applicableRule ? Number(applicableRule.vatRateBps) / 10000 : rates.vat;
+    const duty = round(value * dutyRate);
+    const vat = round((value + duty) * vatRate);
     const carrierFee = round(value * 0.025);
     return { productId: product.id, sku: product.sku, hsCode: product.hsCode, quantity, value, duty, vat, carrierFee };
   });
