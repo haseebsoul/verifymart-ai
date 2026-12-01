@@ -10,7 +10,8 @@
     "test": "vitest run --exclude e2e/**",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev:demo": "vite --host 0.0.0.0 --mode demo"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.8",
