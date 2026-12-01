@@ -18,6 +18,31 @@
 
 VerifyMart AI is designed to help customers verify high-value products, understand international landed costs, and follow product provenance. It also provides operational tools for managing inventory, shipments, authenticity reviews and risk events.
 
+## 🚀 Complete local demo (recommended)
+
+The default `npm run dev` experience is a self-contained, browser-local prototype. It opens the storefront and all five role workspaces without Atlas credentials or external services.
+
+```powershell
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173**.
+
+**Demo password for all five sample accounts:** `Demo@12345`
+
+| Role | Demo email |
+|---|---|
+| Shopper / Buyer | `shopper@verifymart.ai` |
+| Merchant / Supplier | `merchant@verifymart.ai` |
+| Inventory Manager | `inventory@verifymart.ai` |
+| Operations Auditor | `auditor@verifymart.ai` |
+| System Administrator | `admin@verifymart.ai` |
+
+The sign-in page also provides one-click access to each sample role. Data and changes remain in this browser's local storage. Images, provenance, tariff estimates, telemetry, checkout and escrow are demonstrator content only. No payment, shipment or independent authenticity verification is performed.
+
+See [docs/DEMO_MODE.md](docs/DEMO_MODE.md) for workflows, reset instructions and simulation boundaries.
+
 ## 📸 Dashboard Preview
 
 ![VerifyMart AI Dashboard](assets/dashboard-preview.png)
@@ -173,11 +198,11 @@ CORS_ORIGIN=http://localhost:5173
 VITE_API_URL=http://localhost:5000/api
 ```
 
-The normal commands use Atlas:
+The Atlas development commands are separate from the default browser-local demo:
 
 ```powershell
 npm install
-npm run dev
+npm run dev:atlas
 npm run build
 npm test
 ```
