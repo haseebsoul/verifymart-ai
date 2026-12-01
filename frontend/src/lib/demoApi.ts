@@ -249,9 +249,9 @@ function quoteFor(state: DemoState, input: Row): DutyQuote {
     if (!product) throw new Error('A selected demo product could not be found.');
     const quantity = Math.max(1, Math.min(20, Number(item.quantity) || 1));
     const value = round(product.priceUsd * quantity);
-    const hsDigits = String(product.hsCode ?? '').replace(/\\D/g, '');
+    const hsDigits = String(product.hsCode ?? '').replace(/\D/g, '');
     const applicableRule = state.tariffRules
-      .filter(rule => rule.country === destination && (!rule.hsPrefix || hsDigits.startsWith(String(rule.hsPrefix).replace(/\\D/g, ''))))
+      .filter(rule => rule.country === destination && (!rule.hsPrefix || hsDigits.startsWith(String(rule.hsPrefix).replace(/\D/g, ''))))
       .sort((a, b) => String(b.hsPrefix ?? '').length - String(a.hsPrefix ?? '').length)[0];
     const dutyRate = applicableRule ? Number(applicableRule.dutyRateBps) / 10000 : rates.duty;
     const vatRate = applicableRule ? Number(applicableRule.vatRateBps) / 10000 : rates.vat;
