@@ -28,9 +28,9 @@ const destinations = [
 ];
 const origins = ['China', 'UAE', 'UK', 'USA', 'Turkey', 'Singapore', 'Switzerland'];
 const roleSteps = [
-  { number: '01', title: 'Supplier registration', text: 'The supplier business profile is stored in Atlas and begins in pending review before published listings are enabled.', icon: Store },
-  { number: '02', title: 'Hash-anchored batch record', text: 'A SHA-256 digest identifies the submitted product batch and links its recorded custody events.', icon: ShieldCheck },
-  { number: '03', title: 'Customs estimate', text: 'A versioned PCT / HS tariff record powers the published landed-cost estimate.', icon: ClipboardCheck },
+  { number: '01', title: 'Supplier registration', text: 'The supplier business profile begins in pending review before published listings are enabled.', icon: Store },
+  { number: '02', title: 'Hash-anchored batch record', text: 'A batch fingerprint links the product record to its recorded custody events.', icon: ShieldCheck },
+  { number: '03', title: 'Customs estimate', text: 'Configured PCT / HS assumptions power the itemised landed-cost estimate.', icon: ClipboardCheck },
   { number: '04', title: 'Delivery evidence', text: 'Order and escrow states make each checkout handoff visible to the permitted workspaces.', icon: Truck }
 ];
 
@@ -78,7 +78,7 @@ function VerificationCard() {
         <h2>Check a supplier record</h2>
         <p>Inspect the batch digest and its recorded custody trail. Application records are not manufacturer-signed proof.</p>
         <form onSubmit={verify} className="certificate-form">
-          <label htmlFor="batch-hash">SHA-256 batch hash</label>
+          <label htmlFor="batch-hash">{import.meta.env.VITE_DEMO_MODE==='true'?'Sample batch fingerprint':'SHA-256 batch hash'}</label>
           <input
             id="batch-hash"
             value={query}
@@ -281,7 +281,7 @@ export function HomePage() {
             <div><b>{metrics ? metrics.registeredSuppliers.toLocaleString() : '—'}</b><span>{isDemoMode?'Demo suppliers':'Registered suppliers'}</span></div>
             <div><b>{metrics ? metrics.orderRecords.toLocaleString() : '—'}</b><span>{isDemoMode?'Demo orders':'Order records'}</span></div>
           </div>
-          {metricsQuery.isError && <small className="inline-status-error">Live database counters are currently unavailable.</small>}
+          {metricsQuery.isError && <small className="inline-status-error">{isDemoMode?'Local demo counters are unavailable. Refresh the page.':'Live database counters are currently unavailable.'}</small>}
         </div>
         <div className="editorial-hero-visual"><VerificationCard /></div>
       </section>
@@ -358,7 +358,7 @@ export function HomePage() {
                   <div className="supplier-record-meta"><span>{product.sku}</span><span>{product.category}</span></div>
                   <h3>{product.name}</h3>
                   <p>{product.brand} · Origin hub {product.originHubId.replace('HUB-', '')}</p>
-                  <div className="record-hash-label">SHA-256 BATCH HASH</div>
+                  <div className="record-hash-label">{isDemoMode?'SAMPLE BATCH FINGERPRINT':'SHA-256 BATCH HASH'}</div>
                   <code className="record-hash">{product.batchHash}</code>
                   <div className="record-authenticity"><span>{isDemoMode?'Illustrative sample score':'Authenticity score'}</span><b>{product.authenticityScore}/100</b></div>
                   <div className="record-card-actions">
