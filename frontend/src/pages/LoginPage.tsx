@@ -77,6 +77,7 @@ function workspaceFor(user: PublicUser): string {
 
 export function LoginPage() {
   const { login, register, demoLogin, demoMode } = useAuth();
+  const isLocalDemo = demoMode || import.meta.env.VITE_DEMO_MODE === 'true';
   const location = useLocation();
   const navigate = useNavigate();
   const mode = location.pathname === '/register' ? 'register' : 'login';
@@ -96,7 +97,7 @@ export function LoginPage() {
   const [notice, setNotice] = useState('');
 
   const selected = roles.find(role => role.id === selectedRole) ?? roles[0]!;
-  const needsInvite = !demoMode && (selectedRole === 'inventory_manager' || selectedRole === 'operator' || selectedRole === 'admin');
+  const needsInvite = !isLocalDemo && (selectedRole === 'inventory_manager' || selectedRole === 'operator' || selectedRole === 'admin');
 
   const finishSignIn = (user: PublicUser) => navigate(workspaceFor(user), { replace: true });
 
@@ -165,7 +166,7 @@ export function LoginPage() {
           <span>02 / TRACE</span>
           <span>03 / TRANSACT</span>
         </div>
-        <span className="auth-aside-foot">{demoMode ? 'LOCAL DEMO ENVIRONMENT' : 'ATLAS DEVELOPMENT ENVIRONMENT'}</span>
+        <span className="auth-aside-foot">{isLocalDemo ? 'LOCAL DEMO ENVIRONMENT' : 'ATLAS DEVELOPMENT ENVIRONMENT'}</span>
       </section>
 
       <section className="auth-form-side">
@@ -175,8 +176,8 @@ export function LoginPage() {
           <h1>{mode === 'login' ? 'Sign in to' : 'Create your'}<br /><em>{mode === 'login' ? 'VerifyMart AI.' : 'VerifyMart account.'}</em></h1>
           <p className="auth-intro">
             {mode === 'login'
-              ? demoMode ? 'Choose one of five local demo identities. Each role opens its own sample workspace without a database connection.' : 'Choose the role registered to your account. Your workspace is selected from the role stored in Atlas.'
-              : demoMode ? 'Create a local sample account. Registration, approval and role changes stay inside this browser.' : 'Select your stakeholder role. Privileged workspaces require a server-validated invitation.'}
+              ? isLocalDemo ? 'Choose one of five local demo identities. Each role opens its own sample workspace without a database connection.' : 'Choose the role registered to your account. Your workspace is selected from the role stored in Atlas.'
+              : isLocalDemo ? 'Create a local sample account. Registration, approval and role changes stay inside this browser.' : 'Select your stakeholder role. Privileged workspaces require a server-validated invitation.'}
           </p>
 
           <div className="role-selector" role="group" aria-label="Select stakeholder role">
@@ -268,9 +269,9 @@ export function LoginPage() {
             <details className="demo-access-panel">
               <summary>
                 <span><strong>Quick Demo Evaluator Access</strong><small>Local demo accounts · no Atlas credentials required</small></span>
-                <span className="demo-panel-indicator">{demoMode ? 'AVAILABLE' : 'NOT CONFIGURED'}</span>
+                <span className="demo-panel-indicator">{isLocalDemo ? 'AVAILABLE' : 'NOT CONFIGURED'}</span>
               </summary>
-              {demoMode ? (
+              {isLocalDemo ? (
                 <div className="demo-account-list">
                   {demoAccounts.map(account => {
                     const role = roles.find(item => item.id === account.role)!;
@@ -286,7 +287,7 @@ export function LoginPage() {
                   <small className="field-note">Quick entry opens a local sample account directly. For email/password sign-in, use the shared demo password: Demo@12345. Do not reuse this password outside the prototype.</small>
                 </div>
               ) : (
-                <p className="field-note">Quick access is available in this local prototype. The sample accounts and their changes are stored in this browser only.</p>
+                <p className="field-note">Quick demo access is only available when the local demo mode is selected.</p>
               )}
             </details>
           )}
