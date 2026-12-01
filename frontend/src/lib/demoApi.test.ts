@@ -121,4 +121,48 @@ describe('VerifyMart local demo API', () => {
     const listings = await demoApiRequest<{ products: Product[] }>('/merchant/listings');
     expect(listings.products.find(product => product.sku === 'PENDING-001')?.listingStatus).toBe('published');
   });
+
+  it('scopes merchant threat and restock actions to its own listings', async () => {
+    await login('merchant', 'merchant@verifymart.ai');
+    const visible = await demoApiRequest<{ threats: Array<{ sku: string; productId: string }> }>('/threats');
+    expect(visible.threats.length).toBe(1);
+    expect(visible.threats[0]?.sku).toBe('AUR-102');
+
+    const catalogue = await demoApiRequest<{ products: Product[] }>('/products');
+    await expect(demoApiRequest('/inventory/restock/' + catalogue.products[0]!.id, {
+      method: 'POST',
+      body: JSON.stringify({ quantity: 5, reason: 'Attempt to alter another seller stock' })
+    })).rejects.toThrow('only restock their own demo listings');
+  });
+
+  it('uses administrator tariff edits in the local landed-cost calculator', async () => {
+    await login('shopper');
+    const product = (await demoApiRequest<{ products: Product[] }>('/products')).products[0]!;
+    const input = {
+      destinationCountry: 'PK',
+      items: [{ productId: product.id, quantity: 1 }]
+    };
+    const before = await demoApiRequest<{ duty: number }>('/duty/calculate', {
+      method: 'POST', body: JSON.stringify(input)
+    });
+
+    await login('admin');
+    await demoApiRequest('/admin/tariff-rules/tariff_pk', {
+      method: 'PATCH',
+      body: JSON.stringify({ dutyRateBps: 2000, vatRateBps: 1800 })
+    });
+
+    await login('shopper');
+    const after = await demoApiRequest<{ duty: number }>('/duty/calculate', {
+      method: 'POST', body: JSON.stringify(input)
+    });
+    expect(after.duty).toBeGreaterThan(before.duty);
+  });
+
+  it('clears the session without throwing on an undefined logout response', async () => {
+    await login('shopper');
+    await expect(demoApiRequest('/auth/logout', { method: 'POST' })).resolves.toBeUndefined();
+    await expect(demoApiRequest('/auth/me')).rejects.toThrow('Please sign in to continue.');
+  });
+
 });
