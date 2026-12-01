@@ -45,8 +45,8 @@ These are public evaluation credentials for the local prototype only. Do not use
 
 - Demo data is created in the browser and stored in localStorage under `verifymart.demo.state.v1`. Changes stay in that browser profile; they are not written to MongoDB Atlas.
 - The five preset demo users and their shared password are deliberately public. This is not production authentication.
-- Batch identifiers and hashes are generated sample values. They are not manufacturer signatures, independent proof or a live authenticity check.
-- Product photographs are illustrative catalogue imagery. They do not prove the pictured item is the exact product in a batch record.
+- Batch fingerprints are deterministic demo identifiers, not cryptographic SHA-256 proofs, manufacturer signatures or independent authenticity checks.
+- Product photographs are illustrative Unsplash catalogue images, with local category-art fallbacks when the photo host is unavailable. They do not prove the pictured item is the exact product in a batch record.
 - Customs, duty, taxes, carrier charges and USD/PKR conversion are illustrative placeholders, not FBR/customs assessments or market FX.
 - Checkout and escrow changes only update local demo records. No payment, escrow funds transfer, shipment, carrier booking or delivery confirmation occurs.
 - Hubs, queue depth, latency, threat alerts and activity events are simulated. No live partner, courier, customs, telemetry or threat-intelligence service is connected.
