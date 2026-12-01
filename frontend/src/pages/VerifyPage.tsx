@@ -54,7 +54,7 @@ export function VerifyPage(){
         <button className="button button-primary" disabled={loading}>{loading?'Checking…':'Verify record'} <ArrowRight size={16}/></button>
       </form>
       <div className="verify-samples"><span>SAMPLE RECORDS</span>{['AUD-001','HOR-004','EDG-009','OPT-013'].map(v=><button key={v} onClick={()=>{setQuery(v);void search(v);}}>{v}</button>)}</div>
-      <div className="simulated-banner"><ShieldAlert size={15}/> Demonstration dataset · hashes are generated from application data, not a manufacturer ledger.</div>
+      <div className="simulated-banner"><ShieldAlert size={15}/> Demonstration dataset · sample fingerprints and custody events are not manufacturer records.</div>
     </section>
 
     {error&&<section className="verify-error" role="alert"><ShieldAlert size={22}/><div><b>Nothing found for that code.</b><p>{error}</p></div></section>}
@@ -66,7 +66,7 @@ export function VerifyPage(){
       </div>
       <div className="certificate-grid">
         <div><span>RECORD SOURCE</span><b>{result.certificate.factory}</b><Factory size={17}/></div>
-        <div><span>BATCH HASH</span><b className="hash-value">{result.certificate.batchHash.slice(0,18)}…</b><button className="plain-icon" onClick={()=>void navigator.clipboard.writeText(result.certificate!.batchHash)} aria-label="Copy batch hash"><Copy size={15}/></button></div>
+        <div><span>{import.meta.env.VITE_DEMO_MODE==='true'?'SAMPLE FINGERPRINT':'BATCH HASH'}</span><b className="hash-value">{result.certificate.batchHash.slice(0,18)}…</b><button className="plain-icon" onClick={()=>void navigator.clipboard.writeText(result.certificate!.batchHash)} aria-label="Copy batch hash"><Copy size={15}/></button></div>
         <div><span>HS CODE</span><b>{result.certificate.hsCode}</b><PackageCheck size={17}/></div>
         <div><span>FIRST EVENT</span><b>{shortDate(result.certificate.issuedAt)}</b><BadgeCheck size={17}/></div>
       </div>
