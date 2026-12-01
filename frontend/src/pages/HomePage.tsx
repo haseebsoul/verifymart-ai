@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CATEGORIES, type Destination, type DutyQuote, type Product } from '@verifymart/shared';
 import { api } from '../lib/api';
 import { useCart } from '../context/cart';
+import { getProductFallbackImage } from '../lib/productImage';
 
 type PublicMetrics = {
   api: { status: string; p95LatencyMs: number; requests: number; errors: number };
@@ -350,8 +351,8 @@ export function HomePage() {
             {filteredProducts.map(product => (
               <article className="supplier-record-card" key={product.id}>
                 <div className="supplier-record-image">
-                  <img src={product.imageUrl || '/product-fallback.svg'} alt={product.name} loading="lazy" />
-                  <span className={product.status === 'verified' ? 'record-state state-verified' : 'record-state'}>{product.status.replace('_', ' ')}</span>
+                  <img src={product.imageUrl} alt={isDemoMode?`${product.category} illustrative product photograph`:product.name} loading="lazy" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=getProductFallbackImage(product.category);}} />
+                  <span className={product.status === 'verified' ? 'record-state state-verified' : 'record-state'}>{isDemoMode?'sample record':product.status.replace('_', ' ')}</span>
                 </div>
                 <div className="supplier-record-body">
                   <div className="supplier-record-meta"><span>{product.sku}</span><span>{product.category}</span></div>
@@ -359,7 +360,7 @@ export function HomePage() {
                   <p>{product.brand} · Origin hub {product.originHubId.replace('HUB-', '')}</p>
                   <div className="record-hash-label">SHA-256 BATCH HASH</div>
                   <code className="record-hash">{product.batchHash}</code>
-                  <div className="record-authenticity"><span>Authenticity score</span><b>{product.authenticityScore}/100</b></div>
+                  <div className="record-authenticity"><span>{isDemoMode?'Illustrative sample score':'Authenticity score'}</span><b>{product.authenticityScore}/100</b></div>
                   <div className="record-card-actions">
                     <Link to={`/verify?query=${encodeURIComponent(product.batchHash)}`}>Quick verify</Link>
                     <button type="button" onClick={() => addToCart(product)}><ShoppingBag size={15} /> Add to cart</button>
