@@ -538,7 +538,11 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { product: copy(product) };
   } else if (route === 'inventory/adjustments' && method === 'GET') {
     requireRole(state, ['merchant','inventory_manager','operator','admin']);
-    result = { adjustments: copy(state.inventoryAdjustments) };
+    result = { adjustments: copy(state.inventoryAdjustments.map(item => ({
+      id: item.id, productId: item.productId, sku: item.sku,
+      productName: state.products.find(product => product.id === item.productId)?.name ?? item.sku,
+      actorId: item.actor, actorRole: item.actor, delta: item.delta, reason: item.reason, at: item.createdAt
+    }))) };
   } else if (route === 'threats' && method === 'GET') {
     requireRole(state, ['merchant','inventory_manager','operator','admin']);
     result = { threats: copy(state.threats) };
@@ -695,7 +699,11 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
 ');
   } else if (route === 'inventory/adjustments' && method === 'GET') {
     requireRole(state, ['merchant','inventory_manager','operator','admin']);
-    result = { adjustments: copy(state.inventoryAdjustments) };
+    result = { adjustments: copy(state.inventoryAdjustments.map(item => ({
+      id: item.id, productId: item.productId, sku: item.sku,
+      productName: state.products.find(product => product.id === item.productId)?.name ?? item.sku,
+      actorId: item.actor, actorRole: item.actor, delta: item.delta, reason: item.reason, at: item.createdAt
+    }))) };
   } else {
     throw new Error('This action is not available in the local demo yet: ' + method + ' /api/' + route);
   }
