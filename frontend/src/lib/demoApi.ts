@@ -93,7 +93,7 @@ function createSeed(): DemoState {
     {
       id: 'p_merchant_aud_02', _id: 'p_merchant_aud_02', sku: 'AUR-102', batchReference: 'AUR-BATCH-102',
       batchHash: digest('AUR-102-Auralis-Supply'), hsCode: '8518.40.20', name: 'Compact Reference Amplifier',
-      brand: 'Auralis', category: 'Audio and Studio', priceUsd: 249, dutyRatePct: 5, stock: 6,
+      brand: 'Auralis', category: 'Audio and Studio', priceUsd: 249, dutyRatePct: 5, stock: 4,
       reorderThreshold: 5, originHubId: 'HUB-ZRH', authenticityScore: 94, slaHours: 48,
       imageUrl: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=80',
       status: 'verified', listingStatus: 'draft', merchantId: 'mrc-demo-01',
@@ -130,7 +130,8 @@ function createSeed(): DemoState {
     users, merchants, products, orders, hubs, tariffRules: tariffBases,
     threats: [
       { id: 'threat-low-stock', type: 'Low stock', severity: 'WARN', detectedAt: now(), productId: products[4]!.id, sku: products[4]!.sku, name: products[4]!.name, stock: products[4]!.stock, reorderThreshold: 5, authenticityScore: products[4]!.authenticityScore },
-      { id: 'threat-auth-review', type: 'Counterfeit signal', severity: 'CRITICAL', detectedAt: now(), productId: products[2]!.id, sku: products[2]!.sku, name: products[2]!.name, stock: products[2]!.stock, reorderThreshold: 5, authenticityScore: 91 }
+      { id: 'threat-auth-review', type: 'Counterfeit signal', severity: 'CRITICAL', detectedAt: now(), productId: products[2]!.id, sku: products[2]!.sku, name: products[2]!.name, stock: products[2]!.stock, reorderThreshold: 5, authenticityScore: 91 },
+      { id: 'threat-merchant-low-stock', type: 'Low stock', severity: 'WARN', detectedAt: now(), productId: merchantProducts[1]!.id, sku: merchantProducts[1]!.sku, name: merchantProducts[1]!.name, stock: merchantProducts[1]!.stock, reorderThreshold: 5, authenticityScore: merchantProducts[1]!.authenticityScore }
     ],
     inventoryAdjustments: [
       { id: 'adj-demo-01', sku: 'AUD-001', productId: products[0]!.id, delta: 12, reason: 'Opening demo stock reconciliation', actor: 'Inventory Manager', createdAt },
@@ -522,6 +523,10 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     const id = route.slice('inventory/restock/'.length);
     const product = state.products.find(item => item.id === id);
     if (!product) throw new Error('The demo product was not found.');
+    if (user.role === 'merchant') {
+      const merchant = state.merchants.find(item => item.userId === user.id);
+      if (product.merchantId !== merchant?._id) throw new Error('Merchants can only restock their own demo listings.');
+    }
     const delta = Math.max(1, Number(body.quantity ?? 10));
     product.stock += delta;
     product.status = product.authenticityScore < 92 ? 'audit_flag' : 'verified';
@@ -543,15 +548,21 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     addAudit(state, user.name, 'INVENTORY_ADJUSTED', product.sku, 'Updated demo stock and thresholds.');
     result = { product: copy(product) };
   } else if (route === 'inventory/adjustments' && method === 'GET') {
-    requireRole(state, ['merchant','inventory_manager','operator','admin']);
-    result = { adjustments: copy(state.inventoryAdjustments.map(item => ({
+    const user = requireRole(state, ['merchant','inventory_manager','operator','admin']);
+    const visibleAdjustments = user.role === 'merchant'
+      ? state.inventoryAdjustments.filter(item => state.products.some(product => product.id === item.productId && product.merchantId === state.merchants.find(merchant => merchant.userId === user.id)?._id))
+      : state.inventoryAdjustments;
+    result = { adjustments: copy(visibleAdjustments.map(item => ({
       id: item.id, productId: item.productId, sku: item.sku,
       productName: state.products.find(product => product.id === item.productId)?.name ?? item.sku,
-      actorId: item.actor, actorRole: item.actor, delta: item.delta, reason: item.reason, at: item.createdAt
+      actorId: item.actor, actorRole: 'Demo activity', delta: item.delta, reason: item.reason, at: item.createdAt
     }))) };
   } else if (route === 'threats' && method === 'GET') {
-    requireRole(state, ['merchant','inventory_manager','operator','admin']);
-    result = { threats: copy(state.threats) };
+    const user = requireRole(state, ['merchant','inventory_manager','operator','admin']);
+    const visibleThreats = user.role === 'merchant'
+      ? state.threats.filter(threat => state.products.some(product => product.id === threat.productId && product.merchantId === state.merchants.find(item => item.userId === user.id)?._id))
+      : state.threats;
+    result = { threats: copy(visibleThreats) };
   } else if (/^threats\/[^/]+\/resolve$/.test(route) && method === 'POST') {
     const user = requireRole(state, ['operator','admin']);
     const id = route.split('/')[1] ?? '';
@@ -704,11 +715,14 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = '\uFEFF' + ['actor,action,target,details,createdAt', ...rows.map(item => [item.actor,item.action,item.target,item.details,item.createdAt].map(csvCell).join(','))].join('\r
 ');
   } else if (route === 'inventory/adjustments' && method === 'GET') {
-    requireRole(state, ['merchant','inventory_manager','operator','admin']);
-    result = { adjustments: copy(state.inventoryAdjustments.map(item => ({
+    const user = requireRole(state, ['merchant','inventory_manager','operator','admin']);
+    const visibleAdjustments = user.role === 'merchant'
+      ? state.inventoryAdjustments.filter(item => state.products.some(product => product.id === item.productId && product.merchantId === state.merchants.find(merchant => merchant.userId === user.id)?._id))
+      : state.inventoryAdjustments;
+    result = { adjustments: copy(visibleAdjustments.map(item => ({
       id: item.id, productId: item.productId, sku: item.sku,
       productName: state.products.find(product => product.id === item.productId)?.name ?? item.sku,
-      actorId: item.actor, actorRole: item.actor, delta: item.delta, reason: item.reason, at: item.createdAt
+      actorId: item.actor, actorRole: 'Demo activity', delta: item.delta, reason: item.reason, at: item.createdAt
     }))) };
   } else {
     throw new Error('This action is not available in the local demo yet: ' + method + ' /api/' + route);
