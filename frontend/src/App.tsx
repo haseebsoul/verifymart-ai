@@ -28,6 +28,7 @@ const AccountPage=lazy(()=>import('./dashboard/AccountPage').then(m=>({default:m
 const AdminPage=lazy(()=>import('./dashboard/AdminPage').then(m=>({default:m.AdminPage})));
 const EscrowOrdersPage=lazy(()=>import('./dashboard/EscrowOrdersPage').then(m=>({default:m.EscrowOrdersPage})));
 const InventoryAdjustmentsPage=lazy(()=>import('./dashboard/InventoryAdjustmentsPage').then(m=>({default:m.InventoryAdjustmentsPage})));
+function DemoModeRibbon(){return import.meta.env.VITE_DEMO_MODE==='true'?<div className="demo-mode-ribbon" role="status">DEMO MODE · LOCAL SAMPLE DATA · NO LIVE PAYMENTS, SHIPPING OR AUTHENTICITY GUARANTEE</div>:null;}
 function PublicLayout(){return <><Header/><OfflineBanner/><Outlet/><SiteFooter/><CartDrawer/></>;}
 function OfflineBanner(){const [offline,setOffline]=useState(!navigator.onLine);useEffect(()=>{const on=()=>setOffline(false);const off=()=>setOffline(true);window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);return offline?<div className="offline-banner" role="status">You are offline. Showing saved data where available.</div>:null;}
 function Protected({allowedRoles}:{allowedRoles?:string[]}){const {user,loading}=useAuth();if(loading)return <div className="route-loading"><span className="loading-mark">V</span><p>Opening your workspace…</p></div>;if(!user)return <Navigate to="/login?next=/dashboard" replace/>;const role=user.role as string;if(!['shopper','merchant','inventory_manager','operator','admin'].includes(role))return <Navigate to="/403" replace/>;if(allowedRoles&&!allowedRoles.includes(role))return <Navigate to="/403" replace/>;return <Outlet/>;}
@@ -52,4 +53,4 @@ function RoutedApp(){return <Suspense fallback={<div className="route-loading"><
 </Route>
 <Route path="/dashboard/:legacy" element={<LegacyDashboardRedirect/>}/>
 </Route><Route path="*" element={<Navigate to="/" replace/>}/></Routes></Suspense>;}
-export default function App(){return <BrowserRouter><ErrorBoundary><RoutedApp/></ErrorBoundary></BrowserRouter>;}
+export default function App(){return <BrowserRouter><ErrorBoundary><><DemoModeRibbon/><RoutedApp/></></ErrorBoundary></BrowserRouter>;}
