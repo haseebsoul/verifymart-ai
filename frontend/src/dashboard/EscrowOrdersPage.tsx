@@ -39,7 +39,7 @@ export function EscrowOrdersPage() {
     {feedback && <p className="form-error" role="status">{feedback}</p>}
     {error && <p className="form-error" role="alert">{error instanceof Error ? error.message : 'Could not load orders.'}</p>}
     <section className="panel">
-      {isLoading ? <p>Loading Atlas orders…</p> : !data?.orders.length ? <p className="empty-table">No orders are recorded yet.</p> : <div className="table-scroll"><table className="data-table">
+      {isLoading ? <p>{import.meta.env.VITE_DEMO_MODE==='true'?'Loading local demo orders…':'Loading Atlas orders…'}</p> : !data?.orders.length ? <p className="empty-table">No orders are recorded yet.</p> : <div className="table-scroll"><table className="data-table">
         <thead><tr><th>Order / receipt</th><th>Items</th><th>Total</th><th>State</th><th>Reason / action</th></tr></thead>
         <tbody>{data.orders.map(order => <tr key={order.id}>
           <td><b>{order.id}</b><small>{order.receiptId} · {new Date(order.createdAt).toLocaleString()}</small></td>
