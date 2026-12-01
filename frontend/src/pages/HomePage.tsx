@@ -29,7 +29,7 @@ const destinations = [
 const origins = ['China', 'UAE', 'UK', 'USA', 'Turkey', 'Singapore', 'Switzerland'];
 const roleSteps = [
   { number: '01', title: 'Supplier registration', text: 'The supplier business profile begins in pending review before published listings are enabled.', icon: Store },
-  { number: '02', title: 'Hash-anchored batch record', text: 'A batch fingerprint links the product record to its recorded custody events.', icon: ShieldCheck },
+  { number: '02', title: 'Batch provenance record', text: 'A batch fingerprint links the product record to its recorded custody events.', icon: ShieldCheck },
   { number: '03', title: 'Customs estimate', text: 'Configured PCT / HS assumptions power the itemised landed-cost estimate.', icon: ClipboardCheck },
   { number: '04', title: 'Delivery evidence', text: 'Order and escrow states make each checkout handoff visible to the permitted workspaces.', icon: Truck }
 ];
@@ -67,7 +67,7 @@ function VerificationCard() {
   return (
     <div className="certificate-shell">
       <div className="certificate-status">
-        <span><i /> Supplier batch record</span>
+        <span><i /> {import.meta.env.VITE_DEMO_MODE==='true'?'Supplier batch sample':'Supplier batch record'}</span>
         <b>VM / PK</b>
       </div>
       <div className="certificate-card">
@@ -76,7 +76,7 @@ function VerificationCard() {
           <span className="certificate-label">BATCH PROVENANCE RECORD</span>
         </div>
         <h2>Check a supplier record</h2>
-        <p>Inspect the batch digest and its recorded custody trail. Application records are not manufacturer-signed proof.</p>
+        <p>{import.meta.env.VITE_DEMO_MODE==='true'?'Explore a sample batch fingerprint and its illustrative custody trail. These records are not manufacturer-signed proof.':'Inspect the batch digest and its recorded custody trail. Application records are not manufacturer-signed proof.'}</p>
         <form onSubmit={verify} className="certificate-form">
           <label htmlFor="batch-hash">{import.meta.env.VITE_DEMO_MODE==='true'?'Sample batch fingerprint':'SHA-256 batch hash'}</label>
           <input
@@ -331,7 +331,7 @@ export function HomePage() {
         <div className="editorial-section-heading catalog-heading">
           <div>
             <SectionEyebrow>04 / SUPPLIER RECORDS / CATALOG</SectionEyebrow>
-            <h2>Published catalog records, traceable to origin.</h2>
+            <h2>{isDemoMode?'Sample catalogue records and origin hubs.':'Published catalog records, traceable to origin.'}</h2>
           </div>
           <Link className="text-link" to="/store">Open full catalog <ArrowRight size={16} /></Link>
         </div>
