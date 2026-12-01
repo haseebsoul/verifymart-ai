@@ -105,7 +105,7 @@ function VerificationCard() {
   );
 }
 
-function CostCalculator({ products }: { products: Product[] }) {
+function CostCalculator({ products }: { products: Product[] }) {\n  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [productId, setProductId] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -126,7 +126,7 @@ function CostCalculator({ products }: { products: Product[] }) {
   const calculate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedProduct) {
-      setError('The live product catalogue is required to calculate a quote.');
+      setError('The product catalogue is required to calculate a quote.');
       return;
     }
     setBusy(true);
@@ -167,7 +167,7 @@ function CostCalculator({ products }: { products: Product[] }) {
     <div className="cost-calculator-card">
       <div className="cost-card-heading">
         <div><span className="certificate-label">COST BREAKDOWN ESTIMATE</span><span className="estimate-currency">USD reference · Pakistan destination</span></div>
-        <span className="cost-source"><i /> Atlas tariff API</span>
+        <span className="cost-source"><i /> {isDemoMode ? 'Local demo calculator' : 'Atlas tariff API'}</span>
       </div>
       <form className="cost-form" onSubmit={calculate}>
         <label>Product category
@@ -206,7 +206,7 @@ function CostCalculator({ products }: { products: Product[] }) {
           <button type="button" aria-pressed={filer === 'non-filer'} className={filer === 'non-filer' ? 'is-active' : ''} onClick={() => setFiler('non-filer')}>Non-filer</button>
         </fieldset>
         <button className="button button-primary" disabled={busy || !selectedProduct}>
-          {busy ? 'Calculating from Atlas…' : 'Calculate landed cost'} <ArrowRight size={16} />
+          {busy ? (isDemoMode ? 'Calculating demo estimate…' : 'Calculating from Atlas…') : 'Calculate landed cost'} <ArrowRight size={16} />
         </button>
       </form>
       {error && <p className="form-error" role="alert">{error}</p>}
@@ -274,9 +274,9 @@ export function HomePage() {
             <Link className="button button-outline" to="/verify">Check a batch record</Link>
           </div>
           <div className="live-database-counters" aria-live="polite">
-            <div><b>{metrics ? metrics.batchProvenanceRecords.toLocaleString() : '—'}</b><span>Batch provenance records</span></div>
-            <div><b>{metrics ? metrics.registeredSuppliers.toLocaleString() : '—'}</b><span>Registered suppliers</span></div>
-            <div><b>{metrics ? metrics.orderRecords.toLocaleString() : '—'}</b><span>Order records</span></div>
+            <div><b>{metrics ? metrics.batchProvenanceRecords.toLocaleString() : '—'}</b><span>{isDemoMode?'Sample batch records':'Batch provenance records'}</span></div>
+            <div><b>{metrics ? metrics.registeredSuppliers.toLocaleString() : '—'}</b><span>{isDemoMode?'Demo suppliers':'Registered suppliers'}</span></div>
+            <div><b>{metrics ? metrics.orderRecords.toLocaleString() : '—'}</b><span>{isDemoMode?'Demo orders':'Order records'}</span></div>
           </div>
           {metricsQuery.isError && <small className="inline-status-error">Live database counters are currently unavailable.</small>}
         </div>
@@ -313,10 +313,10 @@ export function HomePage() {
           <div className="editorial-section-heading">
             <SectionEyebrow>03 / PRICE CERTAINTY / LANDED COST</SectionEyebrow>
             <h2>Build an itemised landed-cost estimate.</h2>
-            <p>Choose a live product and calculate against the versioned Pakistan tariff records stored in Atlas.</p>
+            <p>{isDemoMode?'Choose a sample product and calculate with the illustrative Pakistan demo assumptions.':'Choose a live product and calculate against the versioned Pakistan tariff records stored in Atlas.'}</p>
             <div className="cost-assurances">
-              <span><CheckCircle2 size={16} /> Product and batch data from Atlas</span>
-              <span><CheckCircle2 size={16} /> Published duty and VAT rules</span>
+              <span><CheckCircle2 size={16} /> {isDemoMode?'Product and batch data from local demo':'Product and batch data from Atlas'}</span>
+              <span><CheckCircle2 size={16} /> {isDemoMode?'Illustrative duty and VAT assumptions':'Published duty and VAT rules'}</span>
               <span><CheckCircle2 size={16} /> Unconfigured charges stay visible</span>
             </div>
           </div>
@@ -338,10 +338,10 @@ export function HomePage() {
               {category}
             </button>
           ))}
-          <span className="catalog-live-count">{productsQuery.data ? `${filteredProducts.length} LIVE RECORDS` : 'ATLAS CATALOG'}</span>
+          <span className="catalog-live-count">{productsQuery.data ? `${filteredProducts.length} ${isDemoMode?'SAMPLE RECORDS':'LIVE RECORDS'}` : (isDemoMode?'LOCAL DEMO CATALOG':'ATLAS CATALOG')}</span>
         </div>
-        {productsQuery.isLoading && <div className="catalog-state"><span className="status-spinner" /> Connecting to Atlas product records…</div>}
-        {productsQuery.isError && <div className="catalog-state catalog-state-error" role="alert">The Atlas catalog could not be loaded. Check the API status below and retry the page.</div>}
+        {productsQuery.isLoading && <div className="catalog-state"><span className="status-spinner" /> {isDemoMode?'Loading local demo product records…':'Connecting to Atlas product records…'}</div>}
+        {productsQuery.isError && <div className="catalog-state catalog-state-error" role="alert">{isDemoMode?'The local demo catalog could not be loaded. Refresh the page to initialize sample data.':'The Atlas catalog could not be loaded. Check the API status below and retry the page.'}</div>}
         {productsQuery.isSuccess && filteredProducts.length === 0 && <div className="catalog-state">No published products match this category.</div>}
         {filteredProducts.length > 0 && (
           <div className="supplier-record-grid">
@@ -374,28 +374,28 @@ export function HomePage() {
           <div className="editorial-section-heading">
             <SectionEyebrow>05 / RELIABILITY / SYSTEM STATUS</SectionEyebrow>
             <h2>Operational status, published.</h2>
-            <p>Live API health, request telemetry and aggregate Atlas record counts. No static demo values are substituted when the service is offline.</p>
+            <p>{isDemoMode?'Local demo API status and sample record counts. These figures are illustrative and are not production telemetry.':'Live API health, request telemetry and aggregate Atlas record counts. No static demo values are substituted when the service is offline.'}</p>
           </div>
           <div className="reliability-grid">
             <article className="reliability-card">
               <span className="reliability-label">API STATUS</span>
-              <strong className={isApiHealthy ? 'status-good' : 'status-down'}>{healthQuery.isLoading ? 'CHECKING' : isApiHealthy ? 'HEALTHY' : 'UNAVAILABLE'}</strong>
-              <small>{healthQuery.data?.persistence ?? 'Atlas connection not confirmed'}</small>
+              <strong className={isApiHealthy ? 'status-good' : 'status-down'}>{healthQuery.isLoading ? 'CHECKING' : isDemoMode && isApiHealthy ? 'DEMO READY' : isApiHealthy ? 'HEALTHY' : 'UNAVAILABLE'}</strong>
+              <small>{healthQuery.data?.persistence ?? (isDemoMode?'Local demo not ready':'Atlas connection not confirmed')}</small>
             </article>
             <article className="reliability-card">
               <span className="reliability-label">API P95 LATENCY</span>
               <strong>{metricsQuery.data ? `${metricsQuery.data.api.p95LatencyMs} ms` : healthQuery.data ? `${healthQuery.data.p95LatencyMs} ms` : '—'}</strong>
-              <small>Rolling sample from the current API process</small>
+              <small>{isDemoMode?'Illustrative demo value · not measured':'Rolling sample from the current API process'}</small>
             </article>
             <article className="reliability-card">
               <span className="reliability-label">PUBLISHED PRODUCTS</span>
               <strong>{metrics ? metrics.products.toLocaleString() : '—'}</strong>
-              <small>Published Atlas product records</small>
+              <small>{isDemoMode?'Published sample product records':'Published Atlas product records'}</small>
             </article>
             <article className="reliability-card">
               <span className="reliability-label">REGISTERED SUPPLIERS</span>
               <strong>{metrics ? metrics.registeredSuppliers.toLocaleString() : '—'}</strong>
-              <small>Supplier profiles in Atlas</small>
+              <small>{isDemoMode?'Sample supplier profiles':'Supplier profiles in Atlas'}</small>
             </article>
           </div>
           <div className="reliability-foot">
