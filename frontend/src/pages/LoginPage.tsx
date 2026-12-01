@@ -165,7 +165,7 @@ export function LoginPage() {
           <span>02 / TRACE</span>
           <span>03 / TRANSACT</span>
         </div>
-        <span className="auth-aside-foot">ATLAS DEVELOPMENT ENVIRONMENT</span>
+        <span className="auth-aside-foot">{demoMode ? 'LOCAL DEMO ENVIRONMENT' : 'ATLAS DEVELOPMENT ENVIRONMENT'}</span>
       </section>
 
       <section className="auth-form-side">
@@ -175,7 +175,7 @@ export function LoginPage() {
           <h1>{mode === 'login' ? 'Sign in to' : 'Create your'}<br /><em>{mode === 'login' ? 'VerifyMart AI.' : 'VerifyMart account.'}</em></h1>
           <p className="auth-intro">
             {mode === 'login'
-              ? 'Choose the role registered to your account. Your workspace is selected from the role stored in Atlas.'
+              ? demoMode ? 'Choose one of five local demo identities. Each role opens its own sample workspace without a database connection.' : 'Choose one of five local demo identities. Each role opens its own sample workspace without a database connection.'
               : 'Select your stakeholder role. Privileged workspaces require a server-validated invitation.'}
           </p>
 
@@ -267,7 +267,7 @@ export function LoginPage() {
           {mode === 'login' && (
             <details className="demo-access-panel">
               <summary>
-                <span><strong>Quick Demo Evaluator Access</strong><small>Seeded Atlas stakeholder accounts · development only</small></span>
+                <span><strong>Quick Demo Evaluator Access</strong><small>Local demo accounts · no Atlas credentials required</small></span>
                 <span className="demo-panel-indicator">{demoMode ? 'AVAILABLE' : 'NOT CONFIGURED'}</span>
               </summary>
               {demoMode ? (
@@ -283,10 +283,10 @@ export function LoginPage() {
                       </div>
                     );
                   })}
-                  <small className="field-note">The backend verifies the configured DEMO_PASSWORD against the seeded account. No demo password is sent to or exposed by the browser.</small>
+                  <small className="field-note">Quick entry opens a local sample account directly. For email/password sign-in, use the shared demo password: Demo@12345. Do not reuse this password outside the prototype.</small>
                 </div>
               ) : (
-                <p className="field-note">Quick access appears when DEMO_PASSWORD is configured for a non-production backend and the five seed accounts exist.</p>
+                <p className="field-note">Quick access is available in this local prototype. The sample accounts and their changes are stored in this browser only.</p>
               )}
             </details>
           )}
