@@ -3,10 +3,11 @@ import { BadgeCheck, Plus, ShieldAlert } from 'lucide-react';
 import type { Product } from '@verifymart/shared';
 import { money } from '../lib/format';
 import { useCart } from '../context/cart';
+import { getProductFallbackImage } from '../lib/productImage';
 export function ProductCard({product}:{product:Product}){
   const [imageFailed,setImageFailed]=useState(false);const add=useCart(s=>s.add);
   return <article className="product-card">
-    <div className="product-image-wrap"><img src={imageFailed?'/product-fallback.svg':product.imageUrl} alt={product.name} loading="lazy" onError={()=>setImageFailed(true)}/>
+    <div className="product-image-wrap"><img src={imageFailed?getProductFallbackImage(product.category):product.imageUrl} alt={import.meta.env.VITE_DEMO_MODE==='true'?`${product.category} illustrative product image`:product.name} loading="lazy" onError={()=>setImageFailed(true)}/>
       <span className={`status-badge ${product.status==='verified'?'verified':product.status==='low_stock'?'review':'critical'}`}>
         {import.meta.env.VITE_DEMO_MODE==='true'?<ShieldAlert size={14}/>:product.status==='verified'?<BadgeCheck size={14}/>:<ShieldAlert size={14}/>} {import.meta.env.VITE_DEMO_MODE==='true'?'Sample record':product.status==='verified'?'Verified':product.status==='low_stock'?'Low stock':'Review'}
       </span>
