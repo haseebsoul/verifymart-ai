@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- flexible JSON records mirror the demo API payloads. */
 import type { AtlasRole, DutyQuote, PublicUser } from '@verifymart/shared';
 
 const DEMO_PASSWORD = 'Demo@12345';
