@@ -55,6 +55,7 @@ const adminNav:NavItem[]=[
 
 function useWorkspaceSocket(userId:string|undefined, setStatus:(status:'connecting'|'connected'|'reconnecting')=>void) {
   useEffect(()=>{
+    if(import.meta.env.VITE_DEMO_MODE==='true'){setStatus('connected');return;}
     if(!userId)return;
     let stopped=false;let retry:number|undefined;let socket:WebSocket|undefined;let attempt=0;
     const connect=()=>{
@@ -106,9 +107,9 @@ function WorkspaceFrame({role,title,navigation,children}:{role:WorkspaceRole;tit
     {role==='admin'&&<AdminSidebar {...sidebarProps}/>}
 
     <div className="dashboard-main">
-      <header className="dashboard-topbar"><button className="dashboard-mobile-menu" onClick={()=>setMobile(true)} aria-label="Open navigation"><Menu/></button><button className="collapse-sidebar" onClick={()=>setCollapsed(v=>!v)} aria-label="Toggle sidebar">{collapsed?'»':'«'}</button><div className="breadcrumb"><span>{title}</span><b>/</b><strong>{navigation.find(n=>location.pathname===n.to)?.label??'Workspace'}</strong></div><div className="topbar-actions"><span className={`live-pill ${socketStatus==='connected'?'is-live':''}`} role="status"><i/> {socketStatus==='connected'?'Connected':socketStatus==='connecting'?'Connecting':'Reconnecting'}</span><span className="topbar-avatar">{user.name.slice(0,1).toUpperCase()}</span></div></header>
+      <header className="dashboard-topbar"><button className="dashboard-mobile-menu" onClick={()=>setMobile(true)} aria-label="Open navigation"><Menu/></button><button className="collapse-sidebar" onClick={()=>setCollapsed(v=>!v)} aria-label="Toggle sidebar">{collapsed?'»':'«'}</button><div className="breadcrumb"><span>{title}</span><b>/</b><strong>{navigation.find(n=>location.pathname===n.to)?.label??'Workspace'}</strong></div><div className="topbar-actions"><span className={`live-pill ${socketStatus==='connected'?'is-live':''}`} role="status"><i/> {import.meta.env.VITE_DEMO_MODE==='true'?'Demo active':socketStatus==='connected'?'Connected':socketStatus==='connecting'?'Connecting':'Reconnecting'}</span><span className="topbar-avatar">{user.name.slice(0,1).toUpperCase()}</span></div></header>
       <div className="dashboard-content">{children??<Outlet/>}</div>
-      <footer className="dashboard-footer"><span>VerifyMart AI · {title}</span><span>Demo records · No real funds or customs determinations</span><a href="/api/health" target="_blank" rel="noreferrer">API status ↗</a></footer>
+      <footer className="dashboard-footer"><span>VerifyMart AI · {title}</span><span>Demo records · No real funds or customs determinations</span>{import.meta.env.VITE_DEMO_MODE==='true'?<span>Local demo · browser storage</span>:<a href="/api/health" target="_blank" rel="noreferrer">API status ↗</a>}</footer>
     </div>
     {mobile&&<button className="mobile-sidebar-backdrop" onClick={()=>setMobile(false)} aria-label="Close sidebar"/>}
   </div>;
