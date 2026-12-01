@@ -1,4 +1,4 @@
-import type { AtlasRole, DutyQuote, Product, PublicUser } from '@verifymart/shared';
+import type { AtlasRole, DutyQuote, PublicUser } from '@verifymart/shared';
 
 const DEMO_PASSWORD = 'Demo@12345';
 const STATE_KEY = 'verifymart.demo.state.v1';
@@ -266,9 +266,9 @@ function quoteFor(state: DemoState, input: Row): DutyQuote {
     const platform = round(subtotal * 0.01);
     const exchangeRate = 278.5;
     const components = [
-      { key: 'customs-duty', label: 'Customs duty', amountUsd: duty, basis: 'atlas-seed-tariff' as const },
-      { key: 'sales-tax', label: 'Sales tax / VAT', amountUsd: vat, basis: 'atlas-seed-tariff' as const },
-      { key: 'carrier-fee', label: 'Carrier estimate', amountUsd: carrierFee, basis: 'atlas-seed-tariff' as const },
+      { key: 'customs-duty', label: 'Customs duty', amountUsd: duty, basis: 'demo-placeholder' as const },
+      { key: 'sales-tax', label: 'Sales tax / VAT', amountUsd: vat, basis: 'demo-placeholder' as const },
+      { key: 'carrier-fee', label: 'Carrier estimate', amountUsd: carrierFee, basis: 'demo-placeholder' as const },
       { key: 'acd', label: 'Additional customs duty', amountUsd: acd, basis: 'demo-placeholder' as const },
       { key: 'rd', label: 'Regulatory duty', amountUsd: regulatory, basis: 'demo-placeholder' as const },
       { key: 'fed', label: 'Federal excise duty', amountUsd: excise, basis: 'demo-placeholder' as const },
@@ -432,17 +432,17 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     state.orders.unshift(order);
     addAudit(state, user.name, 'ORDER_CREATED', orderId, 'Simulated checkout; no funds were collected.');
     result = { orderId, escrowReceiptId: receiptId, total: quote.total };
-  } else if (/^orders\/[^/]+\/(release|hold|refund)$/.test(route) && method === 'POST') {
+  } else if (/^orders\/[^/]+\/(release|hold|restore|refund)$/.test(route) && method === 'POST') {
     const user = requireRole(state, ['operator','admin']);
     const parts = route.split('/');
     const order = state.orders.find(item => item.id === parts[1]);
     if (!order) throw new Error('The demo order was not found.');
     const action = parts[2];
     if (action === 'release' && order.state !== 'held') throw new Error('Only held orders can be released.');
-    if (action === 'hold' && order.state !== 'held') throw new Error('Only held orders can be placed on hold.');
+    if (action === 'hold' && order.state !== 'held') throw new Error('Only held orders can be placed on hold.');\n    if (action === 'restore' && order.state !== 'on_hold') throw new Error('Only orders on hold can be returned to held.');
     if (action === 'refund' && order.state === 'released') throw new Error('A released demo order cannot be refunded in this scenario.');
-    order.state = action === 'release' ? 'released' : action === 'refund' ? 'refunded' : 'on_hold';
-    addAudit(state, user.name, 'ESCROW_' + action.toUpperCase(), order.id, 'Simulated escrow state changed; no payment was moved.');
+    order.state = action === 'release' ? 'released' : action === 'restore' ? 'held' : action === 'refund' ? 'refunded' : 'on_hold';\n    if (action === 'hold' || action === 'restore' || action === 'refund') order.holdReason = String(body.reason ?? 'Demo state transition');
+    if (action === 'restore') order.holdReason = null;\n    addAudit(state, user.name, 'ESCROW_' + action.toUpperCase(), order.id, 'Simulated escrow state changed; no payment was moved.');
     result = { order: copy(order), success: true };
   } else if (route === 'merchant/me' && method === 'GET') {
     const user = requireRole(state, ['merchant']);
