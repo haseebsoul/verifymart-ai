@@ -712,8 +712,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     const from = url.searchParams.get('from') ?? '';
     const to = url.searchParams.get('to') ?? '';
     const rows = state.audit.filter(item => (!from || item.createdAt.slice(0,10) >= from) && (!to || item.createdAt.slice(0,10) <= to));
-    result = '\uFEFF' + ['actor,action,target,details,createdAt', ...rows.map(item => [item.actor,item.action,item.target,item.details,item.createdAt].map(csvCell).join(','))].join('\r
-');
+    result = '\uFEFF' + ['actor,action,target,details,createdAt', ...rows.map(item => [item.actor,item.action,item.target,item.details,item.createdAt].map(csvCell).join(','))].join('\r\n');
   } else if (route === 'inventory/adjustments' && method === 'GET') {
     const user = requireRole(state, ['merchant','inventory_manager','operator','admin']);
     const visibleAdjustments = user.role === 'merchant'
