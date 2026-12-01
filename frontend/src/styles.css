@@ -1305,3 +1305,22 @@ h1 em, h2 em, h3 em { color: var(--brand); font-style: normal; }
 .dashboard-sidebar-inventory_manager { border-top: 3px solid var(--brand-emerald-border); }
 .dashboard-sidebar-operator { border-top: 3px solid var(--status-warning); }
 .dashboard-sidebar-admin { border-top: 3px solid var(--ink-primary); }
+
+
+/* Local demo mode disclosure */
+.demo-mode-ribbon {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  padding: 9px 16px;
+  background: #123f32;
+  color: #f9f9f6;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .demo-mode-ribbon { font-size: 9px; letter-spacing: .08em; }
+}
