@@ -439,10 +439,13 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     if (!order) throw new Error('The demo order was not found.');
     const action = parts[2];
     if (action === 'release' && order.state !== 'held') throw new Error('Only held orders can be released.');
-    if (action === 'hold' && order.state !== 'held') throw new Error('Only held orders can be placed on hold.');\n    if (action === 'restore' && order.state !== 'on_hold') throw new Error('Only orders on hold can be returned to held.');
+    if (action === 'hold' && order.state !== 'held') throw new Error('Only held orders can be placed on hold.');
+    if (action === 'restore' && order.state !== 'on_hold') throw new Error('Only orders on hold can be returned to held.');
     if (action === 'refund' && order.state === 'released') throw new Error('A released demo order cannot be refunded in this scenario.');
-    order.state = action === 'release' ? 'released' : action === 'restore' ? 'held' : action === 'refund' ? 'refunded' : 'on_hold';\n    if (action === 'hold' || action === 'restore' || action === 'refund') order.holdReason = String(body.reason ?? 'Demo state transition');
-    if (action === 'restore') order.holdReason = null;\n    addAudit(state, user.name, 'ESCROW_' + action.toUpperCase(), order.id, 'Simulated escrow state changed; no payment was moved.');
+    order.state = action === 'release' ? 'released' : action === 'restore' ? 'held' : action === 'refund' ? 'refunded' : 'on_hold';
+    if (action === 'hold' || action === 'restore' || action === 'refund') order.holdReason = String(body.reason ?? 'Demo state transition');
+    if (action === 'restore') order.holdReason = null;
+    addAudit(state, user.name, 'ESCROW_' + action.toUpperCase(), order.id, 'Simulated escrow state changed; no payment was moved.');
     result = { order: copy(order), success: true };
   } else if (route === 'merchant/me' && method === 'GET') {
     const user = requireRole(state, ['merchant']);
@@ -687,7 +690,8 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     const from = url.searchParams.get('from') ?? '';
     const to = url.searchParams.get('to') ?? '';
     const rows = state.audit.filter(item => (!from || item.createdAt.slice(0,10) >= from) && (!to || item.createdAt.slice(0,10) <= to));
-    result = '\uFEFF' + ['actor,action,target,details,createdAt', ...rows.map(item => [item.actor,item.action,item.target,item.details,item.createdAt].map(csvCell).join(','))].join('\r\n');
+    result = '\uFEFF' + ['actor,action,target,details,createdAt', ...rows.map(item => [item.actor,item.action,item.target,item.details,item.createdAt].map(csvCell).join(','))].join('\r
+');
   } else if (route === 'inventory/adjustments' && method === 'GET') {
     requireRole(state, ['merchant','inventory_manager','operator','admin']);
     result = { adjustments: copy(state.inventoryAdjustments) };
