@@ -90,7 +90,7 @@ describe('VerifyMart local demo API', () => {
 
   it('keeps pending merchant listings private until administrator approval', async () => {
     await login('merchant', 'pending@verifymart.ai');
-    const created = await demoApiRequest<{ product: Product }>('/merchant/listings', {
+    const created = await demoApiRequest<{ product: Product & { listingStatus: string } }>('/merchant/listings', {
       method: 'POST',
       body: JSON.stringify({
         sku: 'PENDING-001',
@@ -118,7 +118,7 @@ describe('VerifyMart local demo API', () => {
     });
 
     await login('merchant', 'pending@verifymart.ai');
-    const listings = await demoApiRequest<{ products: Product[] }>('/merchant/listings');
+    const listings = await demoApiRequest<{ products: Array<Product & { listingStatus: string }> }>('/merchant/listings');
     expect(listings.products.find(product => product.sku === 'PENDING-001')?.listingStatus).toBe('published');
   });
 
