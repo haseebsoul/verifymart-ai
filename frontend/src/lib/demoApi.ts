@@ -117,7 +117,7 @@ function createSeed(): DemoState {
     {
       id: 'ord-demo-2048', receiptId: 'VM-DEMO-2048', shopperName: 'Demo Shopper', userId: 'usr-demo-shopper',
       destination: 'PK', total: 425.76, totalUsd: 425.76, state: 'held', createdAt: now(),
-      items: [{ productId: products[0].id, sku: products[0].sku, name: products[0].name, quantity: 1 }]
+      items: [{ productId: products[0]!.id, sku: products[0]!.sku, name: products[0]!.name, quantity: 1 }]
     },
     {
       id: 'ord-demo-2019', receiptId: 'VM-DEMO-2019', shopperName: 'Demo Shopper', userId: 'usr-demo-shopper',
@@ -128,12 +128,12 @@ function createSeed(): DemoState {
   return {
     users, merchants, products, orders, hubs, tariffRules: tariffBases,
     threats: [
-      { id: 'threat-low-stock', type: 'Low stock', severity: 'WARN', detectedAt: now(), productId: products[4].id, sku: products[4].sku, name: products[4].name, stock: products[4].stock, reorderThreshold: 5, authenticityScore: products[4].authenticityScore },
-      { id: 'threat-auth-review', type: 'Counterfeit signal', severity: 'CRITICAL', detectedAt: now(), productId: products[2].id, sku: products[2].sku, name: products[2].name, stock: products[2].stock, reorderThreshold: 5, authenticityScore: 91 }
+      { id: 'threat-low-stock', type: 'Low stock', severity: 'WARN', detectedAt: now(), productId: products[4]!.id, sku: products[4]!.sku, name: products[4]!.name, stock: products[4]!.stock, reorderThreshold: 5, authenticityScore: products[4]!.authenticityScore },
+      { id: 'threat-auth-review', type: 'Counterfeit signal', severity: 'CRITICAL', detectedAt: now(), productId: products[2]!.id, sku: products[2]!.sku, name: products[2]!.name, stock: products[2]!.stock, reorderThreshold: 5, authenticityScore: 91 }
     ],
     inventoryAdjustments: [
-      { id: 'adj-demo-01', sku: 'AUD-001', productId: products[0].id, delta: 12, reason: 'Opening demo stock reconciliation', actor: 'Inventory Manager', createdAt },
-      { id: 'adj-demo-02', sku: 'HOR-005', productId: products[4].id, delta: -2, reason: 'Sample pick-pack activity', actor: 'Inventory Manager', createdAt }
+      { id: 'adj-demo-01', sku: 'AUD-001', productId: products[0]!.id, delta: 12, reason: 'Opening demo stock reconciliation', actor: 'Inventory Manager', createdAt },
+      { id: 'adj-demo-02', sku: 'HOR-005', productId: products[4]!.id, delta: -2, reason: 'Sample pick-pack activity', actor: 'Inventory Manager', createdAt }
     ],
     audit: [
       { id: 'audit-01', actor: 'System', action: 'DEMO_DATASET_INITIALIZED', target: 'catalogue', details: 'Sample supplier, product and provenance records loaded.', createdAt },
@@ -437,7 +437,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     const parts = route.split('/');
     const order = state.orders.find(item => item.id === parts[1]);
     if (!order) throw new Error('The demo order was not found.');
-    const action = parts[2];
+    const action = parts[2] ?? '';
     if (action === 'release' && order.state !== 'held') throw new Error('Only held orders can be released.');
     if (action === 'hold' && order.state !== 'held') throw new Error('Only held orders can be placed on hold.');
     if (action === 'restore' && order.state !== 'on_hold') throw new Error('Only orders on hold can be returned to held.');
@@ -493,7 +493,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { merchant: copy(merchant) };
   } else if (route.startsWith('merchant/listings/') && method === 'PATCH') {
     const user = requireRole(state, ['merchant']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const merchant = state.merchants.find(item => item.userId === user.id);
     const product = state.products.find(item => item.id === id && item.merchantId === merchant?._id);
     if (!product) throw new Error('This demo listing is not owned by your merchant account.');
@@ -501,7 +501,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { product: copy(product) };
   } else if (route.startsWith('merchant/listings/') && route.endsWith('/archive') && method === 'POST') {
     const user = requireRole(state, ['merchant']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const merchant = state.merchants.find(item => item.userId === user.id);
     const product = state.products.find(item => item.id === id && item.merchantId === merchant?._id);
     if (!product) throw new Error('This demo listing is not owned by your merchant account.');
@@ -543,7 +543,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { threats: copy(state.threats) };
   } else if (/^threats\/[^/]+\/resolve$/.test(route) && method === 'POST') {
     const user = requireRole(state, ['operator','admin']);
-    const id = route.split('/')[1];
+    const id = route.split('/')[1] ?? '';
     const threat = state.threats.find(item => item.id === id);
     if (!threat) throw new Error('The demo signal was already resolved.');
     state.threats = state.threats.filter(item => item.id !== id);
@@ -608,7 +608,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { products: copy(state.products) };
   } else if (/^admin\/merchants\/[^/]+\/decision$/.test(route) && method === 'POST') {
     const user = requireRole(state, ['admin']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const merchant = state.merchants.find(item => item._id === id);
     if (!merchant) throw new Error('The demo merchant application was not found.');
     merchant.status = body.decision === 'approved' ? 'approved' : 'rejected';
@@ -619,7 +619,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { merchant: copy(merchant) };
   } else if (/^admin\/products\/[^/]+\/listing$/.test(route) && method === 'PATCH') {
     const user = requireRole(state, ['admin']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const product = state.products.find(item => item.id === id);
     if (!product) throw new Error('The demo listing was not found.');
     product.listingStatus = body.listingStatus === 'published' ? 'published' : 'archived';
@@ -627,7 +627,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { product: copy(product) };
   } else if (/^admin\/users\/[^/]+\/role$/.test(route) && method === 'PATCH') {
     const user = requireRole(state, ['admin']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const target = state.users.find(item => item.id === id);
     if (!target || target.id === user.id) throw new Error('This account cannot be changed in the demo.');
     target.role = body.role as Role;
@@ -635,7 +635,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { user: publicUser(target) };
   } else if (/^admin\/users\/[^/]+$/.test(route) && method === 'DELETE') {
     const user = requireRole(state, ['admin']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const target = state.users.find(item => item.id === id);
     if (!target || target.id === user.id || String(body.email ?? '').toLowerCase() !== target.email.toLowerCase()) throw new Error('Type the matching email and choose another account.');
     target.disabledAt = now();
@@ -654,7 +654,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { hub: copy(hub) };
   } else if (/^admin\/hubs\/[^/]+$/.test(route) && method === 'PATCH') {
     const user = requireRole(state, ['admin']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const hub = state.hubs.find(item => item._id === id);
     if (!hub) throw new Error('The demo hub was not found.');
     Object.assign(hub, body);
@@ -671,7 +671,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { rule: copy(rule) };
   } else if (/^admin\/tariff-rules\/[^/]+$/.test(route) && method === 'PATCH') {
     const user = requireRole(state, ['admin']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const rule = state.tariffRules.find(item => item._id === id);
     if (!rule) throw new Error('The demo tariff rule was not found.');
     Object.assign(rule, body);
@@ -679,7 +679,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { rule: copy(rule) };
   } else if (/^admin\/tariff-rules\/[^/]+$/.test(route) && method === 'DELETE') {
     const user = requireRole(state, ['admin']);
-    const id = route.split('/')[2];
+    const id = route.split('/')[2] ?? '';
     const rule = state.tariffRules.find(item => item._id === id);
     if (!rule || !rule.hsPrefix) throw new Error('Base tariff rules cannot be deleted.');
     state.tariffRules = state.tariffRules.filter(item => item._id !== id);
