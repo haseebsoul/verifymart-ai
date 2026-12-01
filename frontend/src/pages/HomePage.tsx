@@ -105,7 +105,8 @@ function VerificationCard() {
   );
 }
 
-function CostCalculator({ products }: { products: Product[] }) {\n  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
+function CostCalculator({ products }: { products: Product[] }) {
+  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [productId, setProductId] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -145,7 +146,7 @@ function CostCalculator({ products }: { products: Product[] }) {\n  const isDemo
       });
       setQuote(result);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The Atlas tariff service could not calculate this estimate.');
+      setError(cause instanceof Error ? cause.message : isDemoMode ? 'The local demo calculator could not complete this estimate.' : 'The Atlas tariff service could not calculate this estimate.');
     } finally {
       setBusy(false);
     }
@@ -232,6 +233,7 @@ function CostCalculator({ products }: { products: Product[] }) {\n  const isDemo
 }
 
 export function HomePage() {
+  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
   const addToCart = useCart(state => state.add);
   const [catalogCategory, setCatalogCategory] = useState('All');
   const productsQuery = useQuery({
