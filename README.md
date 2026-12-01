@@ -39,7 +39,7 @@ Open **http://localhost:5173**.
 | Operations Auditor | `auditor@verifymart.ai` |
 | System Administrator | `admin@verifymart.ai` |
 
-The sign-in page also provides one-click access to each sample role. Data and changes remain in this browser's local storage. Images, provenance, tariff estimates, telemetry, checkout and escrow are demonstrator content only. No payment, shipment or independent authenticity verification is performed.
+The sign-in page also provides one-click access to each sample role. Data and changes remain in this browser's local storage. Product cards use illustrative Unsplash photos with local category-art fallbacks. Images, provenance fingerprints, tariff estimates, telemetry, checkout and escrow are demonstrator content only. No payment, shipment or independent authenticity verification is performed.
 
 See [docs/DEMO_MODE.md](docs/DEMO_MODE.md) for workflows, reset instructions and simulation boundaries.
 
@@ -134,7 +134,7 @@ This lists the available npm scripts. Start the backend and frontend using the d
 
 Some external integrations and operational workflows may use seeded or simulated data.
 
-- Seeded authenticity hashes are not proof of a manufacturer's live ledger.
+- Demo batch fingerprints are not cryptographic proof or evidence from a manufacturer's live ledger.
 - Tariff calculations are estimates, not official customs quotations.
 - Simulated escrow does not transfer real money.
 - Simulated telemetry is not a live threat-intelligence feed.
@@ -144,12 +144,13 @@ Verify the implementation and its documentation before relying on any external-s
 ## 🗺️ Project Roadmap
 
 - [x] Repository created
-- [ ] Complete source code published
-- [ ] Database integration verified
-- [ ] Authentication and role permissions tested
-- [ ] Marketplace and verification workflows tested
-- [ ] Operations dashboard validated
-- [ ] Production deployment
+- [x] Five-role local demo prototype
+- [x] Browser-local demo credentials and sample data
+- [x] Marketplace, verification, calculator and simulated checkout flows
+- [x] Shopper, merchant, inventory, operator and admin workspaces
+- [ ] Atlas integration and permissions independently re-verified
+- [ ] Full end-to-end browser testing on the user's workstation
+- [ ] Production integrations and deployment
 
 ## 🤝 Contributing
 
@@ -172,7 +173,7 @@ Built to make product trust more transparent.
 
 ## MongoDB Atlas five-role runtime
 
-The default application runtime on this branch is MongoDB Atlas with the five SRS roles: shopper, merchant, inventory manager, operator and admin. SQLite is retained only as an explicitly named legacy compatibility path for migration analysis; the legacy SQLite server refuses to start with `NODE_ENV=production`.
+The Atlas-backed application runtime supports the five SRS roles: shopper, merchant, inventory manager, operator and admin. The default `npm run dev` path is the browser-local demo documented above; use `npm run dev:atlas` only when the separate Atlas development environment is configured. SQLite is retained only as an explicitly named legacy compatibility path for migration analysis; the legacy SQLite server refuses to start with `NODE_ENV=production`.
 
 ### Development prerequisites
 
