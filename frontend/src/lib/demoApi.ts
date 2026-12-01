@@ -365,7 +365,7 @@ export async function demoApiRequest<T>(path: string, options: RequestInit = {})
     result = { success: true };
     addAudit(state, user.name, 'PASSWORD_CHANGED', user.id, 'Changed local demo password.');
   } else if (route === 'health' && method === 'GET') {
-    result = { status: 'ok', database: 'demo', persistence: 'browser-local-demo', p95LatencyMs: 6 };
+    result = { status: 'ok', database: 'ok', persistence: 'browser-local-demo', demo: true, p95LatencyMs: 6 };
   } else if (route === 'public/metrics' && method === 'GET') {
     result = publicMetrics(state);
   } else if (route === 'metrics' && method === 'GET') {
