@@ -187,7 +187,7 @@ function CostCalculator({ products }: { products: Product[] }) {
             <input readOnly value={selectedProduct?.hsCode.replace(/\D/g, '') ?? ''} placeholder="Select a catalog product" />
           </label>
           <label>Price in USD
-            <input readOnly value={selectedProduct ? usd(selectedProduct.priceUsd) : ''} placeholder="From live product record" />
+            <input readOnly value={selectedProduct ? usd(selectedProduct.priceUsd) : ''} placeholder={isDemoMode?'From sample product record':'From live product record'} />
           </label>
         </div>
         <div className="cost-input-pair">
@@ -403,10 +403,10 @@ export function HomePage() {
           </div>
           <div className="reliability-foot">
             <span><Clock3 size={15} /> Refreshes automatically</span>
-            <span><Boxes size={15} /> {metrics ? metrics.orderRecords.toLocaleString() : '—'} order records</span>
-            <Link to="/api/health" target="_blank">Open health endpoint <ArrowRight size={14} /></Link>
+            <span><Boxes size={15} /> {metrics ? metrics.orderRecords.toLocaleString() : '—'} {isDemoMode?'demo orders':'order records'}</span>
+            {!isDemoMode && <Link to="/api/health" target="_blank">Open health endpoint <ArrowRight size={14} /></Link>}
           </div>
-          {(healthQuery.isError || metricsQuery.isError) && <p className="inline-status-error">A live telemetry request failed. Values are left blank rather than replaced with sample data.</p>}
+          {(healthQuery.isError || metricsQuery.isError) && <p className="inline-status-error">A telemetry request failed. Values are left blank rather than replaced with sample data.</p>}
         </div>
       </section>
 
