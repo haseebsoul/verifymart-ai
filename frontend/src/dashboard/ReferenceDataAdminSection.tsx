@@ -96,7 +96,7 @@ export function ReferenceDataAdminSection() {
   };
 
   return <section className="panel admin-users-panel">
-    <div className="panel-heading"><div><span className="eyebrow">REFERENCE DATA / GOVERNANCE</span><h2>Hubs & tariff rules</h2></div><span className="mini-tag">Admin only · audited</span></div>
+    <div className="panel-heading"><div><span className="eyebrow">REFERENCE DATA / GOVERNANCE</span><h2>Hubs & tariff rules</h2></div><span className="mini-tag">{import.meta.env.VITE_DEMO_MODE==='true'?'Admin only · local demo log':'Admin only · audited'}</span></div>
     {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="success-message" role="status">{notice}</p>}
     <h3>Operational hubs</h3>
     {hubsLoading?<p>Loading hubs…</p>:hubsError?<p className="form-error">Hub records could not be loaded.</p>:<div className="table-scroll"><table className="data-table"><thead><tr><th>Code</th><th>Name</th><th>Coordinates</th><th>Latency</th><th>Queue</th><th>Status</th><th>Actions</th></tr></thead><tbody>
@@ -131,6 +131,6 @@ export function ReferenceDataAdminSection() {
       <button className="button button-primary" disabled={busy==='tariff'}>{busy==='tariff'?'Saving…':editingTariff?'Save tariff rule':'Create tariff rule'}</button>
       {editingTariff&&<button type="button" className="button button-outline" onClick={()=>{setEditingTariff(null);setTariffForm(blankTariff);}}>Cancel</button>}
     </form>
-    <div className="dashboard-inline-note">Rates are maintained as basis points. They remain estimates from the configured tariff data source, not official customs determinations. Base rules cannot be deleted.</div>
+    <div className="dashboard-inline-note">{import.meta.env.VITE_DEMO_MODE==='true'?'These sample rates are used by the local demo calculator. They are placeholders, not official customs determinations. Base rules cannot be deleted.':'Rates are maintained as basis points. They remain estimates from the configured tariff data source, not official customs determinations. Base rules cannot be deleted.'}</div>
   </section>;
 }
