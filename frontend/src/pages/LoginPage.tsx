@@ -96,7 +96,7 @@ export function LoginPage() {
   const [notice, setNotice] = useState('');
 
   const selected = roles.find(role => role.id === selectedRole) ?? roles[0]!;
-  const needsInvite = selectedRole === 'inventory_manager' || selectedRole === 'operator' || selectedRole === 'admin';
+  const needsInvite = !demoMode && (selectedRole === 'inventory_manager' || selectedRole === 'operator' || selectedRole === 'admin');
 
   const finishSignIn = (user: PublicUser) => navigate(workspaceFor(user), { replace: true });
 
@@ -175,8 +175,8 @@ export function LoginPage() {
           <h1>{mode === 'login' ? 'Sign in to' : 'Create your'}<br /><em>{mode === 'login' ? 'VerifyMart AI.' : 'VerifyMart account.'}</em></h1>
           <p className="auth-intro">
             {mode === 'login'
-              ? demoMode ? 'Choose one of five local demo identities. Each role opens its own sample workspace without a database connection.' : 'Choose one of five local demo identities. Each role opens its own sample workspace without a database connection.'
-              : 'Select your stakeholder role. Privileged workspaces require a server-validated invitation.'}
+              ? demoMode ? 'Choose one of five local demo identities. Each role opens its own sample workspace without a database connection.' : 'Choose the role registered to your account. Your workspace is selected from the role stored in Atlas.'
+              : demoMode ? 'Create a local sample account. Registration, approval and role changes stay inside this browser.' : 'Select your stakeholder role. Privileged workspaces require a server-validated invitation.'}
           </p>
 
           <div className="role-selector" role="group" aria-label="Select stakeholder role">
