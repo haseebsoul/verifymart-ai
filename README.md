@@ -1,4 +1,6 @@
-﻿<div align="center">
+![VerifyMart AI Dashboard](docs/dashboard.svg)
+
+<div align="center">
 
 # 🛡️ VerifyMart AI
 
